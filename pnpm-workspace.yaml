@@ -1,8 +1,7 @@
 packages:
-  - apps/*
-  - packages/*
-
-onlyBuiltDependencies:
-  - core-js-pure
-  - esbuild
-  - unrs-resolver
+  - "apps/*"
+  - "packages/*"
+allowBuilds:
+  "@parcel/watcher": true
+  "@swc/core": true
+  esbuild: true
