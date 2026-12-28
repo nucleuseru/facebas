@@ -1,15 +1,16 @@
-A modern monorepo powered by [Turborepo](https://turborepo.dev/), [pnpm](https://pnpm.io/), and [TypeScript](https://www.typescriptlang.org/).
+# facebas
 
-## Overview
-
-This is a monorepo template configured with fast Rust/native tooling (`oxfmt` and `oxlint`), TypeScript 7 with `@effect/tsgo` and `@effect/language-service`, and Turborepo task orchestration and generators.
+A modern monorepo powered by [Turborepo](https://turborepo.dev/), [pnpm](https://pnpm.io/), [Convex](https://convex.dev/), and [Better Auth](https://www.better-auth.com/).
 
 ## Project Structure
 
 ```
-turborepo/
-├── apps/                  # Application packages
-├── packages/              # Shared TypeScript packages (@repo/*)
+facebas/
+├── apps/
+│   ├── native/            # Expo / React Native app (@repo/native)
+│   └── web/               # Next.js App Router app (@repo/web)
+├── packages/
+│   └── backend/           # Shared Convex backend + Better Auth (@repo/backend)
 ├── turbo/generators/      # Custom @turbo/gen package generator
 ├── .oxfmtrc.json          # oxfmt formatter configuration
 ├── .oxlintrc.json         # oxlint linter configuration
@@ -19,12 +20,12 @@ turborepo/
 
 ## Tech Stack
 
-- **Build System**: [Turborepo](https://turborepo.dev/) v2.11.13
-- **Package Manager**: [pnpm](https://pnpm.io/) v12.21.0
-- **Language**: [TypeScript](https://www.typescriptlang.org/) v7.0.2 with `@effect/tsgo` & `@effect/language-service`
-- **Code Quality**:
-  - `oxlint` v1.94.0 (`typescript`, `unicorn`, `oxc` plugins)
-  - `oxfmt` v0.79.0 (import sorting & Tailwind CSS class sorting)
+- **Monorepo**: [Turborepo](https://turborepo.dev/) v2, [pnpm](https://pnpm.io/) v12
+- **Backend**: [Convex](https://convex.dev/) (`@repo/backend`)
+- **Auth**: [Better Auth](https://www.better-auth.com/) via `@convex-dev/better-auth` (with `@better-auth/expo` for native)
+- **Web**: [Next.js](https://nextjs.org/) App Router (`@repo/web`)
+- **Mobile**: [Expo](https://expo.dev/) + Expo Router (`@repo/native`)
+- **Tooling**: TypeScript 7 (`@effect/tsgo` & `@effect/language-service`), `oxlint`, `oxfmt`
 
 ## Prerequisites
 
@@ -34,14 +35,28 @@ turborepo/
 ## Getting Started
 
 ```bash
-# Install dependencies (also runs effect-tsgo patch --typescript --oxlint)
+# 1. Install dependencies
 pnpm install
+
+# 2. Configure and start Convex backend (creates deployment & generates convex/_generated)
+pnpm --filter @repo/backend run dev:setup
+
+# 3. Set Convex environment variables
+pnpm --filter @repo/backend exec convex env set BETTER_AUTH_SECRET "$(openssl rand -base64 32)"
+pnpm --filter @repo/backend exec convex env set SITE_URL http://localhost:3000
+
+# 4. Copy .env.example to .env.local in apps/web and apps/native and fill in your Convex URLs
+cp apps/web/.env.example apps/web/.env.local
+cp apps/native/.env.example apps/native/.env.local
+
+# 5. Start all workspaces in development mode
+pnpm dev
 ```
 
-### Available Scripts
+## Available Scripts
 
 ```bash
-pnpm dev              # Run all apps in development mode
+pnpm dev              # Run all apps and Convex dev server
 pnpm build            # Build all packages and apps
 pnpm test             # Run tests across workspaces
 pnpm lint             # Lint with oxlint
@@ -52,19 +67,8 @@ pnpm gen              # Run Turborepo generator interactively
 pnpm clean            # Remove node_modules and run clean tasks
 ```
 
-### Adding a New Package
+### Adding a New Shared Package
 
 ```bash
-pnpm gen
-# or pass the name directly:
 pnpm turbo gen package --args <name>
 ```
-
-Scaffolds a new `@repo/<name>` TypeScript package under `packages/` extending `../../tsconfig.base.json`, validates kebab-case naming and duplicates, and runs `pnpm install --offline` to link the workspace.
-
-## Tooling Configuration
-
-- **`tsconfig.base.json`**: Strict TypeScript 7 base config (`ES2022` target, `ESNext` module, `bundler` resolution, `verbatimModuleSyntax`, `noUncheckedIndexedAccess`, `@effect/language-service` plugin).
-- **`.oxlintrc.json`**: Uses `@effect/tsgo/oxlint-schema.json` with `typescript`, `unicorn`, and `oxc` plugins (`correctness: "error"`, `suspicious: "warn"`).
-- **`.oxfmtrc.json`**: Enables `sortImports` and `sortTailwindcss` (`cn`, `cva`).
-- **`turbo.json`**: Orchestrates `build`, `typecheck`, `test`, `clean`, and `dev` tasks.

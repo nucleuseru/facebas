@@ -1,0 +1,13 @@
+{
+  "expo": {
+    "name": "facebas",
+    "slug": "facebas",
+    "version": "1.0.0",
+    "scheme": "facebas",
+    "userInterfaceStyle": "automatic",
+    "plugins": ["expo-router", "expo-secure-store"],
+    "experiments": {
+      "typedRoutes": true
+    }
+  }
+}

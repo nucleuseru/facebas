@@ -11,6 +11,10 @@
     "build/**",
     ".turbo/**",
     ".next/**",
+    ".expo/**",
+    "**/_generated/**",
+    "next-env.d.ts",
+    "expo-env.d.ts",
     "node_modules/**",
     ".agent/**",
     ".agents/**"
