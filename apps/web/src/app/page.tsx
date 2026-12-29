@@ -1,15 +1,22 @@
-"use client";
+import { TaskSummary } from "@/components/task-summary";
 
-import { api } from "@repo/backend/convex/_generated/api";
-import { useQuery } from "convex/react";
+const SAMPLE_TASKS = [
+  { id: "task-1", title: "Define shared Effect schemas", status: "done" },
+  { id: "task-2", title: "Wire Convex backend functions", status: "in_progress" },
+  { id: "task-3", title: "Connect web and native clients", status: "todo" },
+] as const;
 
 export default function HomePage() {
-  const health = useQuery(api.healthCheck.get);
-
   return (
-    <main style={{ padding: "2rem", fontFamily: "system-ui, sans-serif" }}>
-      <h1>facebas</h1>
-      <p>Convex backend status: {health ?? "loading..."}</p>
+    <main className="mx-auto flex min-h-screen max-w-2xl flex-col justify-center gap-6 px-6 py-12">
+      <header className="space-y-2">
+        <p className="text-xs font-medium tracking-widest text-sky-400 uppercase">facebas</p>
+        <h1 className="text-3xl font-bold tracking-tight text-white">facebas Web</h1>
+        <p className="text-sm text-slate-400">
+          Next.js + Convex workspace sharing domain schemas from <code>@repo/shared</code>.
+        </p>
+      </header>
+      <TaskSummary tasks={SAMPLE_TASKS} />
     </main>
   );
 }

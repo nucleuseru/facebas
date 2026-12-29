@@ -1,31 +1,32 @@
 # facebas
 
-A modern monorepo powered by [Turborepo](https://turborepo.dev/), [pnpm](https://pnpm.io/), [Convex](https://convex.dev/), and [Better Auth](https://www.better-auth.com/).
+A pnpm + Turborepo monorepo for `facebas`, built with Next.js, Expo, Convex, and shared Effect v4 schemas.
 
-## Project Structure
+## Workspaces
 
 ```
 facebas/
 ├── apps/
-│   ├── native/            # Expo / React Native app (@repo/native)
-│   └── web/               # Next.js App Router app (@repo/web)
+│   ├── web/               # @repo/web — Next.js 16 (App Router) + Tailwind CSS v4 + Vitest/RTL + Playwright
+│   └── native/            # @repo/native — Expo 58 + Expo Router + Uniwind + EAS + jest-expo/RNTL + Maestro
 ├── packages/
-│   └── backend/           # Shared Convex backend + Better Auth (@repo/backend)
-├── turbo/generators/      # Custom @turbo/gen package generator
+│   ├── shared/            # @repo/shared — Shared Effect v4 schemas, client env parser & CSS tokens
+│   └── convex/            # @repo/convex — Convex schema & functions in src/ (convex.json) + convex-test (edge-runtime)
+├── turbo/generators/      # Custom @turbo/gen generator (`package`)
+├── .agents/
+│   ├── rules/             # Workspace rules (meta, fallow, graphify)
+│   └── skills/            # Official agent skills (Convex, Better Auth, Expo, Uniwind, shadcn, Vercel, Fallow)
+├── .githooks/             # Tracked git hooks (fallow pre-commit, graphify post-*)
+├── .github/               # CI workflow (verify, build, fallow PR audit), Dependabot & PR template
+├── .vscode/               # Recommended extensions & oxfmt/oxlint/TS7 workspace settings
+├── .editorconfig          # Cross-editor formatting defaults
 ├── .oxfmtrc.json          # oxfmt formatter configuration
 ├── .oxlintrc.json         # oxlint linter configuration
-├── tsconfig.base.json     # Shared base TypeScript configuration
+├── .fallowrc.json         # fallow dead-code & PR audit configuration
+├── pnpm-workspace.yaml    # Workspace globs + shared dependency catalog
+├── tsconfig.base.json     # Shared strict TypeScript 7 configuration
 └── turbo.json             # Turborepo task pipeline
 ```
-
-## Tech Stack
-
-- **Monorepo**: [Turborepo](https://turborepo.dev/) v2, [pnpm](https://pnpm.io/) v12
-- **Backend**: [Convex](https://convex.dev/) (`@repo/backend`)
-- **Auth**: [Better Auth](https://www.better-auth.com/) via `@convex-dev/better-auth` (with `@better-auth/expo` for native)
-- **Web**: [Next.js](https://nextjs.org/) App Router (`@repo/web`)
-- **Mobile**: [Expo](https://expo.dev/) + Expo Router (`@repo/native`)
-- **Tooling**: TypeScript 7 (`@effect/tsgo` & `@effect/language-service`), `oxlint`, `oxfmt`
 
 ## Prerequisites
 
@@ -35,36 +36,37 @@ facebas/
 ## Getting Started
 
 ```bash
-# 1. Install dependencies
+# Install dependencies (hoisted linker for Expo/React Native + effect-tsgo patch + git hooks)
 pnpm install
-
-# 2. Configure and start Convex backend (creates deployment & generates convex/_generated)
-pnpm --filter @repo/backend run dev:setup
-
-# 3. Set Convex environment variables
-pnpm --filter @repo/backend exec convex env set BETTER_AUTH_SECRET "$(openssl rand -base64 32)"
-pnpm --filter @repo/backend exec convex env set SITE_URL http://localhost:3000
-
-# 4. Copy .env.example to .env.local in apps/web and apps/native and fill in your Convex URLs
-cp apps/web/.env.example apps/web/.env.local
-cp apps/native/.env.example apps/native/.env.local
-
-# 5. Start all workspaces in development mode
-pnpm dev
 ```
 
-## Available Scripts
+### Common Scripts
 
 ```bash
-pnpm dev              # Run all apps and Convex dev server
+pnpm dev              # Run dev servers across workspaces
 pnpm build            # Build all packages and apps
-pnpm test             # Run tests across workspaces
-pnpm lint             # Lint with oxlint
+pnpm typecheck        # Type-check all workspaces
+pnpm test             # Run all unit/component tests (Vitest + jest-expo)
+pnpm test:e2e         # Run Playwright E2E tests (builds web first)
+pnpm lint             # Lint with oxlint (includes effecttsgo type-aware rules)
 pnpm format           # Format files with oxfmt --write
 pnpm format:check     # Check formatting without writing
-pnpm typecheck        # Type-check all packages and apps
-pnpm gen              # Run Turborepo generator interactively
+pnpm verify           # Run format:check, lint, typecheck, and test
+pnpm fallow:audit     # Run fallow audit against main
+pnpm hooks:install    # Point git core.hooksPath at .githooks
+pnpm gen              # Run Turborepo generators interactively (`package`)
 pnpm clean            # Remove node_modules and run clean tasks
+```
+
+### Targeted Workspace Commands
+
+```bash
+pnpm --filter @repo/web dev
+pnpm --filter @repo/web test:e2e
+pnpm --filter @repo/native dev
+pnpm --filter @repo/native e2e:maestro
+pnpm --filter @repo/convex dev
+pnpm --filter @repo/convex codegen
 ```
 
 ### Adding a New Shared Package
@@ -72,3 +74,5 @@ pnpm clean            # Remove node_modules and run clean tasks
 ```bash
 pnpm turbo gen package --args <name>
 ```
+
+Scaffolds a `@repo/<name>` TypeScript package under `packages/` extending `../../tsconfig.base.json` with Effect + `@effect/vitest` tests preconfigured via the pnpm `catalog:`.

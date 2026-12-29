@@ -1,14 +1,13 @@
-import { api } from "@repo/backend/convex/_generated/api";
-import { useQuery } from "convex/react";
 import { Text, View } from "react-native";
 
-export default function IndexScreen() {
-  const health = useQuery(api.healthCheck.get);
+import { TaskCard } from "@/components/task-card";
 
+export default function HomeScreen() {
   return (
-    <View style={{ flex: 1, alignItems: "center", justifyContent: "center", padding: 24 }}>
-      <Text style={{ fontSize: 24, fontWeight: "600", marginBottom: 8 }}>facebas</Text>
-      <Text>Convex backend status: {health ?? "loading..."}</Text>
+    <View className="flex-1 justify-center gap-4 bg-slate-950 px-6">
+      <Text className="text-2xl font-bold text-white">facebas</Text>
+      <Text className="text-sm text-slate-400">Expo Router + Uniwind + Convex</Text>
+      <TaskCard title="Ship mobile app" status="in_progress" />
     </View>
   );
 }

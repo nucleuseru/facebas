@@ -1,17 +1,13 @@
-import { ConvexBetterAuthProvider } from "@convex-dev/better-auth/react";
-import { ConvexReactClient } from "convex/react";
 import { Stack } from "expo-router";
+import { StatusBar } from "expo-status-bar";
 
-import { authClient } from "@/lib/auth-client";
-
-const convex = new ConvexReactClient(process.env.EXPO_PUBLIC_CONVEX_URL!, {
-  unsavedChangesWarning: false,
-});
+import "../global.css";
 
 export default function RootLayout() {
   return (
-    <ConvexBetterAuthProvider client={convex} authClient={authClient}>
+    <>
+      <StatusBar style="auto" />
       <Stack />
-    </ConvexBetterAuthProvider>
+    </>
   );
 }

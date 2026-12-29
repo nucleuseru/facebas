@@ -1,0 +1,5 @@
+appId: com.face.bas
+---
+- launchApp
+- assertVisible: "facebas"
+- assertVisible: "Ship mobile app"

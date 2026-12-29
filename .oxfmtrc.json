@@ -4,19 +4,36 @@
   "sortTailwindcss": {
     "functions": ["cn", "cva"]
   },
+  "overrides": [
+    {
+      "files": ["apps/web/**"],
+      "options": {
+        "sortTailwindcss": {
+          "stylesheet": "./apps/web/src/app/globals.css",
+          "functions": ["cn", "cva"]
+        }
+      }
+    }
+  ],
   "ignorePatterns": [
     "dist/**",
     "**/dist/**",
     "build/**",
     ".turbo/**",
     ".next/**",
+    "**/.next/**",
     ".expo/**",
-    "**/_generated/**",
-    "next-env.d.ts",
-    "expo-env.d.ts",
+    "**/.expo/**",
+    "coverage/**",
+    "**/coverage/**",
+    "**/playwright-report/**",
+    "**/test-results/**",
+    "packages/convex/src/_generated/**",
+    "**/next-env.d.ts",
+    "**/uniwind-types.d.ts",
     "node_modules/**",
-    ".agent/**",
     ".agents/**",
+    "graphify-out/**",
     "pnpm-lock.yaml",
     "**/*.hbs"
   ]

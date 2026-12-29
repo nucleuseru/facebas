@@ -2,10 +2,25 @@
   "expo": {
     "name": "facebas",
     "slug": "facebas",
-    "version": "1.0.0",
+    "version": "0.0.0",
     "scheme": "facebas",
+    "orientation": "portrait",
     "userInterfaceStyle": "automatic",
-    "plugins": ["expo-router", "expo-secure-store"],
+    "newArchEnabled": true,
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.face.bas"
+    },
+    "android": {
+      "package": "com.face.bas",
+      "edgeToEdgeEnabled": true
+    },
+    "plugins": ["expo-router"],
+    "extra": {
+      "eas": {
+        "projectId": "2bee5b3d-4568-430b-9293-a954f2771186"
+      }
+    },
     "experiments": {
       "typedRoutes": true
     }

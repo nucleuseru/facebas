@@ -1,22 +1,22 @@
 import type { Metadata } from "next";
+import { Geist } from "next/font/google";
+
+import "./globals.css";
 import type { ReactNode } from "react";
 
-import { ConvexClientProvider } from "@/components/convex-client-provider";
-import { getToken } from "@/lib/auth-server";
+import { cn } from "@/lib/utils";
+
+const geist = Geist({ subsets: ["latin"], variable: "--font-sans" });
 
 export const metadata: Metadata = {
   title: "facebas",
-  description: "facebas web app powered by Convex and Better Auth",
+  description: "facebas web application powered by Next.js and Convex.",
 };
 
-export default async function RootLayout({ children }: { children: ReactNode }) {
-  const initialToken = await getToken();
-
+export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en">
-      <body>
-        <ConvexClientProvider initialToken={initialToken}>{children}</ConvexClientProvider>
-      </body>
+    <html lang="en" className={cn("font-sans", geist.variable)}>
+      <body className="min-h-screen bg-slate-950 text-slate-100 antialiased">{children}</body>
     </html>
   );
 }
